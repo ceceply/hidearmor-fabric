@@ -2,7 +2,6 @@ package dev.ceceply.hidearmor.client;
 
 import dev.ceceply.hidearmor.ArmorVisibility;
 import dev.ceceply.hidearmor.HideArmorMod;
-import dev.ceceply.hidearmor.HideArmorState;
 import dev.ceceply.hidearmor.ToggleArmorPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -28,7 +27,7 @@ public class ArmorToggleButton extends AbstractButton {
 
 	/** Re-reads state: the button only shows while armor is worn, or while armor is hidden (so it can be undone). */
 	public void refresh() {
-		boolean hidden = HideArmorState.isHidden(this.player);
+		boolean hidden = ClientArmorState.isHidden();
 		this.visible = hidden || ArmorVisibility.wearsHideableArmor(this.player);
 		this.lastHidden = hidden;
 		setTooltip(Tooltip.create(Component.translatable(hidden ? "hide_armor.tooltip.hidden" : "hide_armor.tooltip.visible")));
