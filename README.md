@@ -16,7 +16,7 @@ Wear any armor and open your inventory. The button sits just right of the boot s
 
 ### Command
 
-Run `/hidearmor` to toggle the same thing. It needs no permissions and works for players who don't have the mod on their client, so a server-only install is enough for them. It refuses to hide armor you aren't wearing, and it always lets you show armor again.
+Run `/hidearmor` to toggle the same thing. It needs no permissions and works for players who don't have the mod on their client, so a server-only install is enough for them, including hiding the armor on their own screen (inventory preview and third-person view). It refuses to hide armor you aren't wearing, and it always lets you show armor again.
 
 ## Install
 
@@ -24,14 +24,16 @@ Download the jar for your Minecraft version from [Releases](../../releases) and 
 
 Requirements: Fabric Loader 0.20.1 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) (`0.169.4+<minecraft version>`) and Java 25.
 
-Install the mod on the **server**. That is enough for `/hidearmor` to work for everyone, and for everyone to see hidden armor as missing. Also install it on each **client** that should get the inventory button, which is drawn by the player's own game. Without the mod on the server there is no button.
+Install the mod on the **server**. That is enough for `/hidearmor` to work for everyone, for everyone to see hidden armor as missing, and for you to see your own armor hidden. No resource pack is needed. Also install it on each **client** that should get the inventory button, which is drawn by the player's own game. Without the mod on the server there is no button.
 
 ## How it works
 
 - The server keeps a saved per-player "armor hidden" flag (a Fabric data attachment).
 - The button sends a small packet, and `/hidearmor` calls the same code. The server checks that you are wearing armor (or already hidden), flips the flag and re-sends your equipment.
 - A mixin removes hideable armor from every equipment packet the server sends to other players, so any client sees you without it.
-- The flag is also synced to you, and a client mixin skips your own armor when drawing you, including in the inventory preview.
+- A vanilla client draws you from your own inventory, so while your armor is hidden the server sends your four armor slots with an equipment model that doesn't exist. A client that can't find a model draws no armor, so no resource pack is needed. The real items on the server are never changed, and the model swap is undone if a creative-mode client sends such a stack back.
+- If the mod is on your client too, the flag is synced to you and a client mixin also skips your own armor when drawing you.
+- In the inventory the armor items still show in their slots and keep their normal tooltips. Only the drawn model changes.
 
 ## Building
 
