@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "hide-armor",
+	"version": "${version}",
+	"name": "Hide Armor",
+	"description": "Adds an inventory button that hides your worn armor from everyone, while keeping its protection.",
+	"authors": ["Hide Armor contributors"],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["dev.ceceply.hidearmor.HideArmorMod"],
+		"client": ["dev.ceceply.hidearmor.client.HideArmorClient"]
+	},
+	"mixins": [
+		"hide-armor.mixins.json",
+		{
+			"config": "hide-armor.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "${mcRange}",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

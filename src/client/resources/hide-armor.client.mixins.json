@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "dev.ceceply.hidearmor.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["ContainerScreenAccessor", "HumanoidMobRendererMixin", "ScreenInvoker"],
+	"injectors": { "defaultRequire": 1 }
+}
