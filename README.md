@@ -1,0 +1,55 @@
+# Hide Armor
+
+A Fabric mod for Minecraft Java that adds a button to the survival inventory which hides your worn armor. You keep full protection. Other players stop seeing the armor you hid, even if they don't have the mod.
+
+Supported versions: **Minecraft 26.3** and **26.4**.
+
+## Usage
+
+Wear any armor and open your inventory. The button sits just right of the boot slot, at the bottom-left of the player preview. Click it to hide your armor, and click again to show it.
+
+- The button only appears while you wear armor (or while your armor is hidden, so you can always undo it).
+- The setting is saved per player and survives relogs and respawns.
+- Armor stats, durability and inventory contents never change. Only how the armor is drawn changes.
+- Elytra, skulls and carved pumpkins are not treated as armor and stay visible.
+- The creative inventory has no button yet.
+
+## Install
+
+Download the jar for your Minecraft version from [Releases](../../releases) and put it in `mods/`.
+
+Requirements: Fabric Loader 0.20.1 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) (`0.169.4+<minecraft version>`) and Java 25.
+
+Install the mod on the **server and on every client** that should have the button. Without the mod on the server there is no button. Players without the mod can still join, and they see hidden armor as missing.
+
+## How it works
+
+- The server keeps a saved per-player "armor hidden" flag (a Fabric data attachment).
+- The button sends a small packet. The server checks that you are wearing armor (or already hidden), flips the flag and re-sends your equipment.
+- A mixin removes hideable armor from every equipment packet the server sends to other players, so any client sees you without it.
+- The flag is also synced to you, and a client mixin skips your own armor when drawing you, including in the inventory preview.
+
+## Building
+
+Requires JDK 25.
+
+| Branch | Target |
+|---|---|
+| `26.3` | Minecraft 26.3 only |
+| `26.4` | Minecraft 26.4 only |
+| `main` | both, chosen with `-Pmc` (default 26.3) |
+
+```bash
+./gradlew build            # on 26.3 / 26.4 branches, or main for 26.3
+./gradlew build -Pmc=26.4  # on main, for 26.4
+```
+
+The jar is written to `build/libs/hidearmor-<version>+<minecraft version>.jar`. Run `./gradlew test` for the unit tests and `./gradlew runServer` or `./gradlew runClient` for a dev instance.
+
+Per-version settings live in `versions/<mc>.properties`. The few client calls whose signatures differ between versions live in `src/compat/<mc>/`. To support another version, add those two things.
+
+Maven coordinates: `dev.ceceply:hidearmor`. Java package: `dev.ceceply.hidearmor`. Mod id: `hide-armor`.
+
+## License
+
+[MIT](LICENSE)
