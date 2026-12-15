@@ -44,6 +44,7 @@ public class HideArmorMod implements ModInitializer {
 		}
 		HideArmorState.setHidden(player, !hidden);
 		HideArmorState.syncToOwner(player);
+		HideArmorState.resendArmorSlots(player);
 		EquipmentFilter.resendToViewers(player);
 		return hidden ? ToggleResult.SHOWN : ToggleResult.HIDDEN;
 	}
