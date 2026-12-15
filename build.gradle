@@ -4,7 +4,7 @@ plugins {
 }
 
 // Per-Minecraft-version settings live in versions/<mc>.properties. Pick one with -Pmc=26.4 (default 26.3).
-def mc = (findProperty('mc') ?: '26.3').toString()
+def mc = (findProperty('mc') ?: '26.4').toString()
 def versionProps = new Properties()
 file("versions/${mc}.properties").withInputStream { versionProps.load(it) }
 ext.minecraft_version = mc
