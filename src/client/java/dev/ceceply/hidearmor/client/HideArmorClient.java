@@ -1,9 +1,11 @@
 package dev.ceceply.hidearmor.client;
 
+import dev.ceceply.hidearmor.ArmorStatePayload;
 import dev.ceceply.hidearmor.ToggleArmorPayload;
 import dev.ceceply.hidearmor.client.mixin.ContainerScreenAccessor;
 import dev.ceceply.hidearmor.client.mixin.ScreenInvoker;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -15,6 +17,8 @@ public class HideArmorClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		ClientPlayNetworking.registerGlobalReceiver(ArmorStatePayload.TYPE, (payload, context) -> ClientArmorState.set(payload.hidden()));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientArmorState.set(false));
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			if (!(screen instanceof InventoryScreen) || client.player == null) {
 				return;
@@ -24,7 +28,12 @@ public class HideArmorClient implements ClientModInitializer {
 				return;
 			}
 			ArmorToggleButton button = new ArmorToggleButton(0, 0, client.player);
-			((ScreenInvoker) screen).hidearmor$addRenderableWidget(button);
+			ScreenInvoker access = (ScreenInvoker) screen;
+			access.hidearmor$addRenderableWidget(button);
+			// Make the button first in click order. Newer versions add slot-group widgets whose bounds cover the
+			// button's spot, and the screen hands the click to the first child under the cursor.
+			access.hidearmor$children().remove(button);
+			access.hidearmor$children().addFirst(button);
 			ClientCompat.beforeExtract(screen, () -> {
 				ContainerScreenAccessor geometry = (ContainerScreenAccessor) screen;
 				button.setPosition(geometry.hidearmor$leftPos() + BUTTON_X, geometry.hidearmor$topPos() + BUTTON_Y);
