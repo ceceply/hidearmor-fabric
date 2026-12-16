@@ -17,18 +17,22 @@ public final class ArmorVisibility {
 	}
 
 	/**
-	 * True when the stack is drawn by the armor layer in this slot: it has an equippable component for the slot
-	 * with an equipment asset, and is not the elytra (drawn by its own layer and left visible).
+	 * True when the toggle may hide this worn item. Armor with its own model (helmets, chestplates, leggings,
+	 * boots) always can. Elytra, and anything else worn on the head such as mob heads and carved pumpkins, can only
+	 * be hidden when the server turns that on in {@link HideArmorConfig}.
 	 */
 	public static boolean isHideableArmor(EquipmentSlot slot, ItemStack stack) {
 		if (!isHideableSlot(slot) || stack.isEmpty()) {
 			return false;
 		}
 		Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
-		return equippable != null
-			&& equippable.slot() == slot
-			&& equippable.assetId().isPresent()
-			&& !equippable.assetId().get().equals(EquipmentAssets.ELYTRA);
+		if (equippable != null && equippable.slot() == slot && equippable.assetId().isPresent()) {
+			if (equippable.assetId().get().equals(EquipmentAssets.ELYTRA)) {
+				return HideArmorConfig.current().hideElytra();
+			}
+			return true;
+		}
+		return slot == EquipmentSlot.HEAD && HideArmorConfig.current().hideHeadItems();
 	}
 
 	public static boolean wearsHideableArmor(Player player) {
