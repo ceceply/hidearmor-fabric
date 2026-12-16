@@ -2,6 +2,8 @@ package dev.ceceply.hidearmor;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -15,6 +17,9 @@ public class HideArmorMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		// Read on the server only: a client that merely has the mod installed gets no config file.
+		ServerLifecycleEvents.SERVER_STARTING.register(server ->
+			HideArmorConfig.set(HideArmorConfig.load(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID + ".json"))));
 		PayloadTypeRegistry.serverboundPlay().register(ToggleArmorPayload.TYPE, ToggleArmorPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArmorStatePayload.TYPE, ArmorStatePayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ToggleArmorPayload.TYPE, (payload, context) -> toggle(context.player()));
@@ -25,7 +30,7 @@ public class HideArmorMod implements ModInitializer {
 				switch (result) {
 					case HIDDEN -> context.getSource().sendSuccess(() -> Component.literal("Your armor is now hidden."), false);
 					case SHOWN -> context.getSource().sendSuccess(() -> Component.literal("Your armor is now visible."), false);
-					case NO_ARMOR -> context.getSource().sendFailure(Component.literal("You are not wearing any armor to hide."));
+					case NO_ARMOR -> context.getSource().sendFailure(Component.literal("You are not wearing anything that can be hidden."));
 				}
 				return result == ToggleResult.NO_ARMOR ? 0 : 1;
 			})));
