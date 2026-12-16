@@ -19,6 +19,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.EquipmentAssets;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +29,11 @@ class OwnerArmorViewTest {
 		SharedConstants.tryDetectVersion();
 		Bootstrap.bootStrap();
 		BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createWorldLookup()).forEach(DataComponentInitializers.PendingComponents::apply);
+	}
+
+	@AfterEach
+	void resetConfig() {
+		HideArmorConfig.set(HideArmorConfig.DEFAULT);
 	}
 
 	private static boolean usesInvisibleModel(ItemStack stack) {
@@ -122,5 +128,19 @@ class OwnerArmorViewTest {
 		assertSame(chest, OwnerArmorView.restore(chest));
 		assertSame(sword, OwnerArmorView.restore(sword));
 		assertSame(ItemStack.EMPTY, OwnerArmorView.restore(ItemStack.EMPTY));
+	}
+
+	@Test
+	void swapsElytraAndPumpkinModelWhenTheServerEnablesThem() {
+		HideArmorConfig.set(new HideArmorConfig(true, true));
+		assertTrue(usesInvisibleModel(OwnerArmorView.hide(new ItemStack(Items.ELYTRA))));
+		assertTrue(usesInvisibleModel(OwnerArmorView.hide(new ItemStack(Items.CARVED_PUMPKIN))));
+	}
+
+	@Test
+	void restoreGivesBackTheOriginalElytra() {
+		HideArmorConfig.set(new HideArmorConfig(true, true));
+		ItemStack real = new ItemStack(Items.ELYTRA);
+		assertTrue(ItemStack.matches(real, OwnerArmorView.restore(OwnerArmorView.hide(real))));
 	}
 }

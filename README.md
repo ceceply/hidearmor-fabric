@@ -11,12 +11,30 @@ Wear any armor and open your inventory. The button sits just right of the boot s
 - The button only appears while you wear armor (or while your armor is hidden, so you can always undo it).
 - The setting is saved per player and survives relogs and respawns.
 - Armor stats, durability and inventory contents never change. Only how the armor is drawn changes.
-- Elytra, skulls and carved pumpkins are not treated as armor and stay visible.
+- By default only helmets, chestplates, leggings and boots can be hidden. Elytra, mob heads and carved pumpkins stay visible unless the server turns that on (see Server options).
 - The creative inventory has no button yet.
 
 ### Command
 
 Run `/hidearmor` to toggle the same thing. It needs no permissions and works for players who don't have the mod on their client, so a server-only install is enough for them, including hiding the armor on their own screen (inventory preview and third-person view). It refuses to hide armor you aren't wearing, and it always lets you show armor again.
+
+### Server options
+
+The server creates `config/hide-armor.json` on first start. Both options are off by default, and a restart applies changes.
+
+```json
+{
+  "hideElytra": false,
+  "hideHeadItems": false
+}
+```
+
+- `hideElytra`: players can hide their elytra as well.
+- `hideHeadItems`: players can hide anything else they wear on their head: mob heads, carved pumpkins and so on.
+
+With these on, hiding works for everything else exactly as for armor, with one exception: a player on a plain client still sees their **own** mob head. The game always draws a worn mob head from the item itself, which the server cannot change. Everyone else sees no head. A carved pumpkin's first-person screen overlay also stays, since it is part of how the item works.
+
+The inventory button only appears for armor the client's own copy of the mod knows is hideable, so with these options on, a player wearing only an elytra or a mob head uses `/hidearmor`.
 
 ## Install
 
